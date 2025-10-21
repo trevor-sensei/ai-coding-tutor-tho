@@ -1,0 +1,15 @@
+{
+  "name": "ai-coding-teacher",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "tasks"
+  ],
+  "scripts": {
+    "dev": "pnpm --filter @aict/web dev"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  }
+}

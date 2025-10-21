@@ -1,0 +1,1010 @@
+[
+  {
+    "task_id": "1.watch",
+    "title": "JS Watch",
+    "prompt": "Render a ticking digital clock in the page.",
+    "requirements": [
+      "Query a DOM node",
+      "Use setInterval to update text",
+      "Format HH:MM:SS"
+    ],
+    "concept_tags": [
+      "dom-query",
+      "intervals",
+      "formatting"
+    ],
+    "tests": [
+      {
+        "id": "has-interval",
+        "type": "unit",
+        "code": "setInterval(update, 1000)"
+      },
+      {
+        "id": "renders-time",
+        "type": "dom",
+        "playwright": "locator('#app').toContainText(':')"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Add</button><ul id='list'></ul></div>",
+      "app.js": "// Update #app every second with current HH:MM:SS\nfunction pad(n){ return String(n).padStart(2,'0'); }\nfunction render(){\n  const d = new Date();\n  const s = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;\n  document.querySelector('#app').textContent = s; // impure render\n}\nsetInterval(render,1000);\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "What repeats an action on a time schedule in JS?"
+      },
+      {
+        "level": 2,
+        "text": "Use `setInterval` to call a function every second; update the DOM text."
+      },
+      {
+        "level": 3,
+        "text": "Create `render()` that sets `#app`. Call it via `setInterval(render,1000)`."
+      }
+    ],
+    "prerequisites": []
+  },
+  {
+    "task_id": "2.counter",
+    "title": "Click Counter",
+    "prompt": "Count button clicks and display the total.",
+    "requirements": [
+      "Track a number in memory",
+      "Increment on click",
+      "Render the number"
+    ],
+    "concept_tags": [
+      "variables",
+      "events",
+      "render-loop",
+      "dom-query"
+    ],
+    "tests": [
+      {
+        "id": "has-state",
+        "type": "unit",
+        "code": "let count=0; function inc(){ count++ }"
+      },
+      {
+        "id": "renders",
+        "type": "dom",
+        "playwright": "click('#add'); locator('#app').toContainText('1')"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Add</button><ul id='list'></ul></div>",
+      "app.js": "let count = 0;\nconst btn = document.querySelector('#add');\nconst app = document.querySelector('#app');\nfunction render(){ app.textContent = String(count); }\nbtn.onclick = () => { count++; render(); };\nrender();\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "Where will you store a value that changes over time?"
+      },
+      {
+        "level": 2,
+        "text": "Use a variable for state; update it in a click handler; re-render."
+      },
+      {
+        "level": 3,
+        "text": "`let count=0; btn.onclick=()=>{count++; render();};` and set text."
+      }
+    ],
+    "prerequisites": [
+      "1.watch"
+    ]
+  },
+  {
+    "task_id": "3.number-guesser",
+    "title": "Number Guesser",
+    "prompt": "Pick a random number 1\u201310 and let the user guess.",
+    "requirements": [
+      "Random secret",
+      "Compare guesses",
+      "Tell higher/lower/correct"
+    ],
+    "concept_tags": [
+      "if-loops",
+      "functions",
+      "dom-query",
+      "events"
+    ],
+    "tests": [
+      {
+        "id": "random",
+        "type": "unit",
+        "code": "Math.random"
+      },
+      {
+        "id": "compare",
+        "type": "unit",
+        "code": "if (guess < secret) {}"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Add</button><ul id='list'></ul></div>",
+      "app.js": "const secret = 1 + Math.floor(Math.random()*10);\nconst input = document.querySelector('#input');\nconst btn = document.querySelector('#add');\nconst app = document.querySelector('#app');\nbtn.onclick = () => {\n  const guess = Number(input.value);\n  app.textContent = guess===secret? \"Correct!\" : (guess<secret? \"Higher\" : \"Lower\");\n};\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "How can you generate a random integer in a range?"
+      },
+      {
+        "level": 2,
+        "text": "`Math.random()` gives 0..1; scale then floor. Compare with if/else."
+      },
+      {
+        "level": 3,
+        "text": "`const secret=1+Math.floor(Math.random()*10);` then compare to `Number(input.value)`."
+      }
+    ],
+    "prerequisites": [
+      "2.counter"
+    ]
+  },
+  {
+    "task_id": "4.todo-add",
+    "title": "Todo: Add items",
+    "prompt": "Add items to a visible list stored in memory.",
+    "requirements": [
+      "Array for items",
+      "Push new item on click",
+      "Render <li> for each item"
+    ],
+    "concept_tags": [
+      "array-basics",
+      "dom-query",
+      "events",
+      "render-loop"
+    ],
+    "tests": [
+      {
+        "id": "push",
+        "type": "unit",
+        "code": "items.push('x')"
+      },
+      {
+        "id": "render",
+        "type": "dom",
+        "playwright": "click('#add'); locator('li').toHaveCount(1)"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Add</button><ul id='list'></ul></div>",
+      "app.js": "const items = [];\nconst input = document.querySelector('#input');\nconst button = document.querySelector('#add');\nconst list = document.querySelector('#list');\n\nfunction render(){\n  list.innerHTML = items.map(x=>`<li>${x}</li>`).join('');\n}\n\nbutton.onclick = () => {\n  items.push(input.value);\n  render();\n};\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "What structure stores an ordered, growing collection?"
+      },
+      {
+        "level": 2,
+        "text": "Use an array and `push` to add; then re-render DOM from the array."
+      },
+      {
+        "level": 3,
+        "text": "`const items=[]; button.onclick=()=>{items.push(input.value); render();}` and set `list.innerHTML`."
+      }
+    ],
+    "prerequisites": [
+      "3.number-guesser"
+    ]
+  },
+  {
+    "task_id": "5.calculator",
+    "title": "Calculator (Add/Subtract)",
+    "prompt": "Compute + and \u2212 for two inputs using pure functions and show the result.",
+    "requirements": [
+      "Parse input",
+      "Pure add/sub functions",
+      "Render result"
+    ],
+    "concept_tags": [
+      "functions",
+      "render-loop"
+    ],
+    "tests": [
+      {
+        "id": "pure-add",
+        "type": "unit",
+        "code": "function add(a,b){ return a+b }"
+      },
+      {
+        "id": "pure-sub",
+        "type": "unit",
+        "code": "function sub(a,b){ return a-b }"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Add</button><ul id='list'></ul></div>",
+      "app.js": "function add(a,b){ return a+b; }\nfunction sub(a,b){ return a-b; }\nconst input = document.querySelector('#input');\nconst btn = document.querySelector('#add');\nconst app = document.querySelector('#app');\nbtn.onclick = () => {\n  const [a,b] = input.value.split(',').map(Number);\n  app.textContent = String(add(a,b));\n};\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "How do you convert string inputs into numbers safely?"
+      },
+      {
+        "level": 2,
+        "text": "Split input, map `Number`, pass to pure functions."
+      },
+      {
+        "level": 3,
+        "text": "Define `add`/`sub` as pure functions and call on parsed values."
+      }
+    ],
+    "prerequisites": [
+      "4.todo-add"
+    ]
+  },
+  {
+    "task_id": "6.flashcards",
+    "title": "Flashcards (Objects + localStorage)",
+    "prompt": "Show a word, flip for definition, and persist cards.",
+    "requirements": [
+      "Array of objects",
+      "Toggle show/hidden",
+      "Save/load from localStorage"
+    ],
+    "concept_tags": [
+      "objects",
+      "localStorage",
+      "dom-query",
+      "events"
+    ],
+    "tests": [
+      {
+        "id": "objects",
+        "type": "unit",
+        "code": "[{ term:'x', def:'y' }]"
+      },
+      {
+        "id": "storage",
+        "type": "unit",
+        "code": "localStorage.setItem('cards', json)"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Add</button><ul id='list'></ul></div>",
+      "app.js": "let cards = JSON.parse(localStorage.getItem('cards')||'[]');\nconst app = document.querySelector('#app');\nconst btn = document.querySelector('#add');\nconst input = document.querySelector('#input');\n\nfunction render(){\n  app.innerHTML = cards.map(c=>`<div class='card'>${c.term}</div>`).join('');\n}\n\nbtn.onclick = () => {\n  const [term,def] = input.value.split(',');\n  cards.push({term,def});\n  localStorage.setItem('cards', JSON.stringify(cards));\n  render();\n};\nrender();\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "How do you represent paired values together?"
+      },
+      {
+        "level": 2,
+        "text": "Use objects `{term, def}` inside an array, then save JSON to localStorage."
+      },
+      {
+        "level": 3,
+        "text": "Parse with `JSON.parse(...)||[]`; push `{term,def}`; `localStorage.setItem('cards', JSON.stringify(cards))`."
+      }
+    ],
+    "prerequisites": [
+      "5.calculator"
+    ]
+  },
+  {
+    "task_id": "7.gallery",
+    "title": "Mini Gallery (Fetch + async)",
+    "prompt": "Fetch a small JSON array of image URLs and render thumbnails.",
+    "requirements": [
+      "Fetch JSON",
+      "Await result",
+      "Render images"
+    ],
+    "concept_tags": [
+      "async-fetch",
+      "dom-query",
+      "render-loop"
+    ],
+    "tests": [
+      {
+        "id": "has-fetch",
+        "type": "unit",
+        "code": "await fetch(url)"
+      },
+      {
+        "id": "render-imgs",
+        "type": "dom",
+        "playwright": "locator('img').toHaveCount(3)"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Add</button><ul id='list'></ul></div>",
+      "app.js": "const app = document.querySelector('#app');\nasync function load(){\n  const data = [{url:'https://picsum.photos/60?1'},{url:'https://picsum.photos/60?2'},{url:'https://picsum.photos/60?3'}];\n  app.innerHTML = data.map(d=>`<img src='${d.url}'/>`).join('');\n}\nload();\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "How do you retrieve JSON from a server in modern JS?"
+      },
+      {
+        "level": 2,
+        "text": "Use `fetch` then `await res.json()`, then map to `<img>` elements."
+      },
+      {
+        "level": 3,
+        "text": "`const res=await fetch(url); const data=await res.json(); app.innerHTML=data.map(...).join('');`"
+      }
+    ],
+    "prerequisites": [
+      "6.flashcards"
+    ]
+  },
+  {
+    "task_id": "8.stoplight",
+    "title": "Stoplight (State Machine)",
+    "prompt": "Cycle lights: red \u2192 green \u2192 yellow \u2192 red... at set intervals.",
+    "requirements": [
+      "Represent states",
+      "Compute next(state)",
+      "Timer-based transition"
+    ],
+    "concept_tags": [
+      "state-machine",
+      "intervals",
+      "dom-query",
+      "render-loop"
+    ],
+    "tests": [
+      {
+        "id": "next-fn",
+        "type": "unit",
+        "code": "function next(s){ return s==='red'?'green':s==='green'?'yellow':'red'; }"
+      },
+      {
+        "id": "interval",
+        "type": "unit",
+        "code": "setInterval(tick, 1000)"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Add</button><ul id='list'></ul></div>",
+      "app.js": "let state = 'red';\nconst app = document.querySelector('#app');\n\nfunction render(){\n  app.textContent = state.toUpperCase();\n}\n\nfunction next(s){ return s==='red'?'green':s==='green'?'yellow':'red'; }\n\nsetInterval(()=>{ state = next(state); render(); }, 1000);\nrender();\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "How can you model a system with a limited set of statuses?"
+      },
+      {
+        "level": 2,
+        "text": "Use a function `next(state)` that returns the next value; call it on an interval."
+      },
+      {
+        "level": 3,
+        "text": "`let state='red'; function next(s){...}; setInterval(()=>{state=next(state); render();},1000)`."
+      }
+    ],
+    "prerequisites": [
+      "7.gallery"
+    ]
+  },
+  {
+    "task_id": "9.typeahead",
+    "title": "Typeahead Search (Debounce)",
+    "prompt": "Filter a list as the user types with a debounced input.",
+    "requirements": [
+      "Listen to input",
+      "Debounce handler",
+      "Render filtered results"
+    ],
+    "concept_tags": [
+      "debounce",
+      "dom-query",
+      "render-loop"
+    ],
+    "tests": [
+      {
+        "id": "debounce",
+        "type": "unit",
+        "code": "function debounce(fn,ms){}"
+      },
+      {
+        "id": "filter",
+        "type": "unit",
+        "code": "array.filter"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Go</button><ul id='list'></ul></div>",
+      "app.js": "const data=['apple','apricot','banana','blueberry'];\nconst app=document.querySelector('#app'); const input=document.querySelector('#input');\nfunction render(list){ app.innerHTML=list.map(x=>`<li>${x}</li>`).join(''); }\nfunction debounce(fn,ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a),ms); }; }\ninput.oninput = debounce(()=>{\n  const q=input.value.toLowerCase();\n  render(data.filter(x=>x.includes(q)));\n}, 200);\nrender(data);\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "How can you limit how often a function runs while typing?"
+      },
+      {
+        "level": 2,
+        "text": "Implement a debounce wrapper; filter the data then render."
+      },
+      {
+        "level": 3,
+        "text": "`function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms);} }` then filter on input."
+      }
+    ],
+    "prerequisites": [
+      "5.calculator"
+    ]
+  },
+  {
+    "task_id": "10.notes",
+    "title": "Notes App (Routing + persistence)",
+    "prompt": "Create notes with titles; clicking a note shows its content using hash routing.",
+    "requirements": [
+      "Create notes array",
+      "Persist to localStorage",
+      "Hash-based routing"
+    ],
+    "concept_tags": [
+      "routing",
+      "objects",
+      "localStorage",
+      "dom-query"
+    ],
+    "tests": [
+      {
+        "id": "route",
+        "type": "unit",
+        "code": "window.onhashchange"
+      },
+      {
+        "id": "persist",
+        "type": "unit",
+        "code": "localStorage.setItem"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Go</button><ul id='list'></ul></div>",
+      "app.js": "let notes=JSON.parse(localStorage.getItem('notes')||'[]');\nconst app=document.querySelector('#app'); const input=document.querySelector('#input'); const btn=document.querySelector('#add');\nfunction renderList(){ app.innerHTML = notes.map((n,i)=>`<li><a href=\"#/note/${i}\">${n.title}</a></li>`).join(''); }\nbtn.onclick=()=>{ notes.push({title:input.value, body:''}); localStorage.setItem('notes',JSON.stringify(notes)); renderList(); };\nwindow.onhashchange = () => {\n  const m=location.hash.match(/#\\/note\\/(\\d+)/); if(!m) return;\n  const n=notes[Number(m[1])]; app.innerHTML = `<h3>${n.title}</h3><p>${n.body||''}</p>`;\n};\nrenderList();\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "How can you change UI when the URL hash changes?"
+      },
+      {
+        "level": 2,
+        "text": "Use `window.onhashchange` and store notes in localStorage."
+      },
+      {
+        "level": 3,
+        "text": "Render a list with `<a href=\"#/note/{i}\">` and handle `onhashchange` to display it."
+      }
+    ],
+    "prerequisites": [
+      "9.typeahead"
+    ]
+  },
+  {
+    "task_id": "11.kanban",
+    "title": "Kanban Board (Drag & Drop)",
+    "prompt": "Create columns and drag cards between them.",
+    "requirements": [
+      "Columns as arrays",
+      "Drag start/drop handlers",
+      "Re-render on drop"
+    ],
+    "concept_tags": [
+      "dnd",
+      "dom-query",
+      "render-loop",
+      "array-basics"
+    ],
+    "tests": [
+      {
+        "id": "dragstart",
+        "type": "unit",
+        "code": "ondragstart"
+      },
+      {
+        "id": "drop",
+        "type": "unit",
+        "code": "ondrop"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Go</button><ul id='list'></ul></div>",
+      "app.js": "const columns=[{name:'Todo',cards:['A']},{name:'Doing',cards:[]},{name:'Done',cards:[]}];\nconst app=document.querySelector('#app');\nfunction render(){\n  app.innerHTML = columns.map((c,ci)=>`\n  <div class='col' ondragover='event.preventDefault()' ondrop='drop(${ci})'>\n    <h3>${c.name}</h3>\n    ${c.cards.map((x,xi)=>`<div draggable='true' ondragstart='drag(${ci},${xi})'>${x}</div>`).join('')}\n  </div>`).join('');\n}\nwindow.drag=(ci,xi)=>{ window._drag={ci,xi}; };\nwindow.drop=(ci)=>{\n  const {ci:from,xi}=window._drag; const [card]=columns[from].cards.splice(xi,1);\n  columns[ci].cards.push(card); render();\n};\nrender();\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "How do you represent grouped items that can move between groups?"
+      },
+      {
+        "level": 2,
+        "text": "Use arrays per column and HTML drag/drop events."
+      },
+      {
+        "level": 3,
+        "text": "Add `ondragstart` to capture indices, `ondrop` to splice/push, then re-render."
+      }
+    ],
+    "prerequisites": [
+      "10.notes"
+    ]
+  },
+  {
+    "task_id": "12.weather",
+    "title": "Weather Dashboard (Fetch + caching)",
+    "prompt": "Fetch weather data and cache it to avoid refetching within 5 minutes.",
+    "requirements": [
+      "Fetch JSON",
+      "Cache in localStorage with timestamp",
+      "Render summary"
+    ],
+    "concept_tags": [
+      "async-fetch",
+      "validation",
+      "localStorage"
+    ],
+    "tests": [
+      {
+        "id": "cache",
+        "type": "unit",
+        "code": "Date.now()"
+      },
+      {
+        "id": "fetch",
+        "type": "unit",
+        "code": "fetch"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Go</button><ul id='list'></ul></div>",
+      "app.js": "const app=document.querySelector('#app');\nasync function load(){\n  const cache=JSON.parse(localStorage.getItem('wx')||'null');\n  if(cache && Date.now()-cache.ts < 5*60*1000){ app.textContent = cache.data; return; }\n  const data='Sunny 25C'; // placeholder\n  localStorage.setItem('wx', JSON.stringify({ts:Date.now(), data}));\n  app.textContent = data;\n}\nload();\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "How can you avoid unnecessary network requests?"
+      },
+      {
+        "level": 2,
+        "text": "Store data with a timestamp and check TTL before fetching again."
+      },
+      {
+        "level": 3,
+        "text": "`localStorage.setItem('key', JSON.stringify({ts:Date.now(), data}))` and compare `Date.now()-ts`."
+      }
+    ],
+    "prerequisites": [
+      "11.kanban"
+    ]
+  },
+  {
+    "task_id": "13.chat-widget",
+    "title": "Chat Widget (Streams)",
+    "prompt": "Append streaming messages to a chat log with simulated backoff.",
+    "requirements": [
+      "Append messages",
+      "Retry/backoff",
+      "Queue"
+    ],
+    "concept_tags": [
+      "async-fetch",
+      "render-loop",
+      "algorithms"
+    ],
+    "tests": [
+      {
+        "id": "queue",
+        "type": "unit",
+        "code": "shift"
+      },
+      {
+        "id": "backoff",
+        "type": "unit",
+        "code": "setTimeout"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Go</button><ul id='list'></ul></div>",
+      "app.js": "const app=document.querySelector('#app'); const log=[];\nfunction render(){ app.innerHTML=log.map(x=>`<div>${x}</div>`).join(''); }\nasync function simulate(){ for(let i=0;i<3;i++){ log.push('msg '+i); render(); await new Promise(r=>setTimeout(r,300)); } }\nsimulate();\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "How can you process items one by one over time?"
+      },
+      {
+        "level": 2,
+        "text": "Use a queue and setTimeout/await to schedule appends."
+      },
+      {
+        "level": 3,
+        "text": "Maintain `log` array; push items; `await new Promise(r=>setTimeout(r,ms))` for pacing."
+      }
+    ],
+    "prerequisites": [
+      "12.weather"
+    ]
+  },
+  {
+    "task_id": "14.quiz-builder",
+    "title": "Quiz Builder (Schema + validation)",
+    "prompt": "Let a teacher add questions; validate shape before saving.",
+    "requirements": [
+      "Define question JSON",
+      "Validate required fields",
+      "Show score"
+    ],
+    "concept_tags": [
+      "validation",
+      "objects",
+      "dom-query"
+    ],
+    "tests": [
+      {
+        "id": "schema",
+        "type": "unit",
+        "code": "required"
+      },
+      {
+        "id": "score",
+        "type": "unit",
+        "code": "reduce"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Go</button><ul id='list'></ul></div>",
+      "app.js": "const app=document.querySelector('#app'); const input=document.querySelector('#input');\nconst btn=document.querySelector('#add'); let questions=[];\nbtn.onclick=()=>{\n  const q=JSON.parse(input.value||'{}');\n  if(!(q.text && Array.isArray(q.choices) && typeof q.answer==='number')){ alert('invalid'); return; }\n  questions.push(q); app.textContent = String(questions.length);\n};\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "How can you ensure user-provided JSON has the shape you expect?"
+      },
+      {
+        "level": 2,
+        "text": "Check required fields and types before saving."
+      },
+      {
+        "level": 3,
+        "text": "Parse JSON, ensure `text`, `choices[]`, and numeric `answer` exist; otherwise block."
+      }
+    ],
+    "prerequisites": [
+      "13.chat-widget"
+    ]
+  },
+  {
+    "task_id": "15.recipe-planner",
+    "title": "Recipe Planner (Search/Sort)",
+    "prompt": "Filter recipes by ingredient and sort by calories.",
+    "requirements": [
+      "Filter by substring",
+      "Sort numeric",
+      "Stable UI update"
+    ],
+    "concept_tags": [
+      "algorithms",
+      "render-loop"
+    ],
+    "tests": [
+      {
+        "id": "filter",
+        "type": "unit",
+        "code": "includes"
+      },
+      {
+        "id": "sort",
+        "type": "unit",
+        "code": "sort"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Go</button><ul id='list'></ul></div>",
+      "app.js": "const data=[{n:'Eggs',kcal:150},{n:'Rice',kcal:200},{n:'Salad',kcal:90}];\nconst app=document.querySelector('#app'); const input=document.querySelector('#input');\nfunction render(list){ app.innerHTML=list.map(x=>`<li>${x.n} - ${x.kcal}</li>`).join(''); }\ninput.oninput=()=>{\n  const q=input.value.toLowerCase();\n  render(data.filter(x=>x.n.toLowerCase().includes(q)).sort((a,b)=>a.kcal-b.kcal));\n};\nrender(data);\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "What array methods help you narrow and order data?"
+      },
+      {
+        "level": 2,
+        "text": "Use `filter` then `sort` on a derived copy, then render."
+      },
+      {
+        "level": 3,
+        "text": "`data.filter(...).sort((a,b)=>a.kcal-b.kcal)` and map to list items."
+      }
+    ],
+    "prerequisites": [
+      "14.quiz-builder"
+    ]
+  },
+  {
+    "task_id": "16.tictactoe",
+    "title": "Multiplayer Tic\u2011Tac\u2011Toe (Sync mock)",
+    "prompt": "Simulate two clients by alternating turns and syncing board state.",
+    "requirements": [
+      "Represent board",
+      "Check win",
+      "Alternate players"
+    ],
+    "concept_tags": [
+      "algorithms",
+      "state-machine",
+      "render-loop"
+    ],
+    "tests": [
+      {
+        "id": "board",
+        "type": "unit",
+        "code": "Array(9)"
+      },
+      {
+        "id": "win",
+        "type": "unit",
+        "code": "some"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Go</button><ul id='list'></ul></div>",
+      "app.js": "let b=Array(9).fill(null), p='X';\nconst app=document.querySelector('#app');\nfunction win(w){ return w.some(([a,b,c])=>b[a]&&b[a]===b[b]&&b[a]===b[c]); }\nfunction render(){\n  app.innerHTML = b.map((v,i)=>`<button onclick='move(${i})'>${v||''}</button>`).join('');\n}\nwindow.move=(i)=>{ if(b[i])return; b[i]=p; p=p==='X'?'O':'X'; render(); };\nrender();\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "How can you model a fixed-size game grid?"
+      },
+      {
+        "level": 2,
+        "text": "Use an array; re-render buttons on each move; track current player."
+      },
+      {
+        "level": 3,
+        "text": "`let b=Array(9).fill(null);` toggle `p`, update cell, re-render."
+      }
+    ],
+    "prerequisites": [
+      "15.recipe-planner"
+    ]
+  },
+  {
+    "task_id": "17.ecomm-lite",
+    "title": "E\u2011commerce Lite (Front-end)",
+    "prompt": "Show a catalog and a cart with totals and currency formatting.",
+    "requirements": [
+      "Catalog array",
+      "Add to cart",
+      "Compute totals"
+    ],
+    "concept_tags": [
+      "objects",
+      "render-loop",
+      "algorithms"
+    ],
+    "tests": [
+      {
+        "id": "cart",
+        "type": "unit",
+        "code": "push"
+      },
+      {
+        "id": "format",
+        "type": "unit",
+        "code": "toLocaleString"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Go</button><ul id='list'></ul></div>",
+      "app.js": "const items=[{id:1,n:'Tea',p:500},{id:2,n:'Mug',p:1200}];\nlet cart=[]; const app=document.querySelector('#app');\nfunction total(){ return cart.reduce((s,i)=>s+i.p,0); }\nfunction render(){\n  app.innerHTML = items.map(i=>`<button onclick='add(${i.id})'>Add ${i.n}</button>`).join('')\n    + `<div>Total: ${(total()).toLocaleString('ja-JP',{style:'currency',currency:'JPY'})}</div>`;\n}\nwindow.add=(id)=>{ const it=items.find(i=>i.id===id); cart.push(it); render(); };\nrender();\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "What data do you need to compute a running total?"
+      },
+      {
+        "level": 2,
+        "text": "Store selected items and reduce their prices to a sum."
+      },
+      {
+        "level": 3,
+        "text": "Maintain `cart[]`; `reduce` to sum; format with `toLocaleString`."
+      }
+    ],
+    "prerequisites": [
+      "16.tictactoe"
+    ]
+  },
+  {
+    "task_id": "18.auth-playground",
+    "title": "Auth Playground (Mock)",
+    "prompt": "Protect a section of UI behind a fake 'logged in' flag.",
+    "requirements": [
+      "Boolean auth state",
+      "Guarded render",
+      "Login/Logout buttons"
+    ],
+    "concept_tags": [
+      "routing",
+      "render-loop"
+    ],
+    "tests": [
+      {
+        "id": "guard",
+        "type": "unit",
+        "code": "if(auth)"
+      },
+      {
+        "id": "toggle",
+        "type": "unit",
+        "code": "auth=!auth"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Go</button><ul id='list'></ul></div>",
+      "app.js": "let auth=false; const app=document.querySelector('#app');\nfunction render(){ app.innerHTML = auth? \"<p>Secret zone</p><button onclick='logout()'>Logout</button>\" : \"<button onclick='login()'>Login</button>\"; }\nwindow.login=()=>{ auth=true; render(); };\nwindow.logout=()=>{ auth=false; render(); };\nrender();\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "How do you conditionally show UI based on a flag?"
+      },
+      {
+        "level": 2,
+        "text": "Keep an `auth` boolean and render different markup based on its value."
+      },
+      {
+        "level": 3,
+        "text": "`auth? secret : login` and provide buttons that toggle and re-render."
+      }
+    ],
+    "prerequisites": [
+      "17.ecomm-lite"
+    ]
+  },
+  {
+    "task_id": "19.forms-advanced",
+    "title": "Forms (Validation & Errors)",
+    "prompt": "Build a form that validates required fields and shows inline errors.",
+    "requirements": [
+      "Track field state",
+      "Validate on submit",
+      "Display per-field errors"
+    ],
+    "concept_tags": [
+      "validation",
+      "dom-query",
+      "render-loop"
+    ],
+    "tests": [
+      {
+        "id": "errors",
+        "type": "unit",
+        "code": "errors.name"
+      },
+      {
+        "id": "submit",
+        "type": "unit",
+        "code": "onsubmit"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Go</button><ul id='list'></ul></div>",
+      "app.js": "const app=document.querySelector('#app');\napp.innerHTML=`<form id='f'><input id='name'/><button>Save</button><div id='err'></div></form>`;\ndocument.querySelector('#f').onsubmit=(e)=>{\n  e.preventDefault(); const name=document.querySelector('#name').value.trim();\n  if(!name){ document.querySelector('#err').textContent='Name required'; } else { document.querySelector('#err').textContent='Saved'; }\n};\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "When should validation run and what should it check?"
+      },
+      {
+        "level": 2,
+        "text": "On submit, ensure required fields are non-empty; render messages near inputs."
+      },
+      {
+        "level": 3,
+        "text": "Prevent default, check `.trim()`, set error element text accordingly."
+      }
+    ],
+    "prerequisites": [
+      "18.auth-playground"
+    ]
+  },
+  {
+    "task_id": "20.workers",
+    "title": "Web Worker (Offload)",
+    "prompt": "Move a heavy computation into a Web Worker and postMessage the result.",
+    "requirements": [
+      "Create worker",
+      "postMessage/ onmessage",
+      "Render result"
+    ],
+    "concept_tags": [
+      "algorithms",
+      "async-fetch"
+    ],
+    "tests": [
+      {
+        "id": "worker",
+        "type": "unit",
+        "code": "new Worker"
+      },
+      {
+        "id": "post",
+        "type": "unit",
+        "code": "postMessage"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Go</button><ul id='list'></ul></div>",
+      "app.js": "const app=document.querySelector('#app');\n// Note: inline workers require blobs; this is a placeholder for structure.\napp.textContent = \"Imagine we offload work to a worker and display result.\";\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "How can you keep UI responsive during heavy computations?"
+      },
+      {
+        "level": 2,
+        "text": "Use a Web Worker to run the work in another thread and send back the result."
+      },
+      {
+        "level": 3,
+        "text": "Create `new Worker(url)`, send `postMessage`, handle `onmessage` to update UI."
+      }
+    ],
+    "prerequisites": [
+      "19.forms-advanced"
+    ]
+  },
+  {
+    "task_id": "21.pagination",
+    "title": "Pagination (Cursor)",
+    "prompt": "Paginate a list with next/prev and remember the current page.",
+    "requirements": [
+      "Compute pages",
+      "Next/Prev handlers",
+      "Disable at edges"
+    ],
+    "concept_tags": [
+      "algorithms",
+      "render-loop"
+    ],
+    "tests": [
+      {
+        "id": "slice",
+        "type": "unit",
+        "code": "slice"
+      },
+      {
+        "id": "page",
+        "type": "unit",
+        "code": "page++"
+      }
+    ],
+    "scaffold_files": {
+      "index.html": "<div id='app'><input id='input'/><button id='add'>Go</button><ul id='list'></ul></div>",
+      "app.js": "const data=Array.from({length:50},(_,i)=>i+1);\nlet page=0, size=10; const app=document.querySelector('#app');\nfunction render(){\n  const start=page*size; const items=data.slice(start, start+size);\n  app.innerHTML = `<div>${items.join(', ')}</div>\n                   <button onclick='prev()' ${page===0?'disabled':''}>Prev</button>\n                   <button onclick='next()' ${(page+1)*size>=data.length?'disabled':''}>Next</button>`;\n}\nwindow.next=()=>{ if((page+1)*size<data.length) page++; render(); };\nwindow.prev=()=>{ if(page>0) page--; render(); };\nrender();\n"
+    },
+    "hints": [
+      {
+        "level": 1,
+        "text": "How can you show only part of a collection at a time?"
+      },
+      {
+        "level": 2,
+        "text": "Use indices and `slice` to derive a window; update controls based on edges."
+      },
+      {
+        "level": 3,
+        "text": "`const start=page*size; data.slice(start,start+size)` and guard next/prev."
+      }
+    ],
+    "prerequisites": [
+      "20.workers"
+    ]
+  }
+]
